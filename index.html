@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Link Shopee Facebook</title>
+
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root{
+            --main:#ee4d2d;
+        }
+
+        body{
+            background:#fff1ec;
+            font-family:Arial, Helvetica, sans-serif;
+            padding:20px;
+        }
+
+        .main-box{
+            max-width:650px;
+            margin:auto;
+        }
+
+        .card-box{
+            background:#fff;
+            border-radius:20px;
+            padding:20px;
+            box-shadow:0 5px 25px rgba(0,0,0,.08);
+        }
+
+        .title{
+            text-align:center;
+            color:var(--main);
+            font-weight:700;
+            margin-bottom:20px;
+        }
+
+        .form-control{
+            height:55px;
+            border-radius:14px;
+            border:2px solid #eee;
+        }
+
+        .btn-main{
+            width:100%;
+            height:55px;
+            border:none;
+            border-radius:14px;
+            background:linear-gradient(135deg,#ee4d2d,#ff7337);
+            color:white;
+            font-weight:bold;
+            font-size:18px;
+            margin-top:15px;
+        }
+
+        .btn-main:hover{
+            opacity:.95;
+        }
+
+        .result-box{
+            display:none;
+            margin-top:20px;
+        }
+
+        .link-card{
+            background:#fafafa;
+            border-radius:16px;
+            padding:15px;
+            margin-bottom:15px;
+            border:1px solid #eee;
+        }
+
+        .btn-buy{
+            display:block;
+            width:100%;
+            text-align:center;
+            padding:14px;
+            border-radius:12px;
+            background:#19c37d;
+            color:white;
+            font-weight:bold;
+            text-decoration:none;
+            margin-top:12px;
+        }
+
+        .btn-buy:hover{
+            color:white;
+            text-decoration:none;
+            opacity:.92;
+        }
+
+        .btn-copy{
+            width:100%;
+            border:none;
+            padding:12px;
+            border-radius:12px;
+            background:#ee4d2d;
+            color:white;
+            margin-top:10px;
+            font-weight:bold;
+        }
+
+        .guide{
+            margin-top:20px;
+            background:#fff;
+            padding:20px;
+            border-radius:18px;
+            box-shadow:0 5px 20px rgba(0,0,0,.06);
+        }
+
+        .guide p{
+            margin:5px 0;
+        }
+
+        .voucher{
+            margin-top:15px;
+            background:#fff7f3;
+            border:1px dashed #ee4d2d;
+            padding:14px;
+            border-radius:14px;
+            color:#ee4d2d;
+            font-weight:600;
+            text-align:center;
+            line-height:1.5;
+            font-size:15px;
+        }
+
+        .loading{
+            display:none;
+            margin-top:10px;
+            text-align:center;
+            color:#666;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main-box">
+
+    <div class="card-box">
+
+        <h2 class="title">
+            <i class="fa-solid fa-link"></i>
+            Tạo Link Shopee
+        </h2>
+
+        <input
+            type="text"
+            id="shopeeLink"
+            class="form-control"
+            placeholder="Dán link Shopee vào đây..."
+        >
+
+        <button class="btn-main" onclick="generateLink()">
+            Tạo Link Ngay
+        </button>
+
+        <div class="loading" id="loading">
+            Đang xử lý...
+        </div>
+
+        <div class="result-box" id="resultBox">
+
+            <div class="link-card">
+
+                <div>
+                    <b>Bấm mua ngay là có mã giảm giá Facebook</b>
+                </div>
+
+                <a
+                    href="#"
+                    target="_blank"
+                    class="btn-buy"
+                    id="buyBtn"
+                >
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Mua Ngay
+                </a>
+
+                <button
+                    class="btn-copy"
+                    onclick="copyLink()"
+                >
+                    <i class="fa-solid fa-copy"></i>
+                    Sao Chép Link
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="guide">
+
+        <h5><b>Hướng dẫn</b></h5>
+
+        <p>1. Sao chép link sản phẩm Shopee</p>
+        <p>2. Dán link vào web</p>
+        <p>3. Bấm "Mua ngay" để áp mã giảm giá Facebook</p>
+
+        <div class="voucher">
+            Bấm mua ngay là áp được mã giảm giá Facebook,
+            mã sẽ thay đổi tùy thời điểm
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // ===== AFF ID =====
+    const AFF_ID = "17319480528";
+
+    let finalAffiliateLink = "";
+
+    // ===== LẤY FBCLID =====
+    function getFbclid() {
+
+        const params = new URLSearchParams(window.location.search);
+
+        return params.get("fbclid");
+    }
+
+    async function generateLink(){
+
+        const input = document
+            .getElementById("shopeeLink")
+            .value
+            .trim();
+
+        if(!input){
+            alert("Vui lòng nhập link Shopee");
+            return;
+        }
+
+        document.getElementById("loading").style.display = "block";
+        document.getElementById("resultBox").style.display = "none";
+
+        try{
+
+            // ===== GIỮ FBCLID =====
+            const fbclid = getFbclid();
+
+            finalAffiliateLink = input;
+
+            if (fbclid) {
+
+                if (finalAffiliateLink.includes("?")) {
+
+                    finalAffiliateLink +=
+                        "&fbclid=" +
+                        encodeURIComponent(fbclid);
+
+                } else {
+
+                    finalAffiliateLink +=
+                        "?fbclid=" +
+                        encodeURIComponent(fbclid);
+                }
+            }
+
+            document
+                .getElementById("buyBtn")
+                .href = finalAffiliateLink;
+
+            document
+                .getElementById("resultBox")
+                .style.display = "block";
+
+        }catch(err){
+
+            alert("Có lỗi xảy ra");
+
+        }
+
+        document.getElementById("loading").style.display = "none";
+    }
+
+    function copyLink(){
+
+        if(!finalAffiliateLink){
+            return;
+        }
+
+        navigator.clipboard.writeText(finalAffiliateLink);
+
+        alert("Đã copy link");
+    }
+
+</script>
+
+</body>
+</html>
